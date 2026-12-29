@@ -2,7 +2,12 @@ const db = require('../config/db');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const sendEmail = require('../utils/emailService');
-const JWT_SECRET = process.env.JWT_SECRET || Buffer.from('YTNjOGVjYTk3OGM1YzVjMjdjMjcwNTRmNmUxMGRiY2E0NjgxNjEyNjVmMTdkYjNkMjE3ZDQ4OWUyMGY0ZjM1Ng==', 'base64').toString('utf-8');
+function getJwtSecret() {
+    if (!process.env.JWT_SECRET) {
+        throw new Error('JWT_SECRET environment variable is required.');
+    }
+    return process.env.JWT_SECRET;
+}
 
 const validateStrongPassword = (password) => {
     const minLength = 8;
@@ -97,7 +102,7 @@ exports.login = async (req, res) => {
 
         const token = jwt.sign(
             { id: user.id, role: user.role },
-            JWT_SECRET,
+            getJwtSecret(),
             { expiresIn: '1d' }
         );
 

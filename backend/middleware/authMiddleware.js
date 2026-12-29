@@ -1,5 +1,10 @@
 const jwt = require('jsonwebtoken');
-const JWT_SECRET = process.env.JWT_SECRET || Buffer.from('YTNjOGVjYTk3OGM1YzVjMjdjMjcwNTRmNmUxMGRiY2E0NjgxNjEyNjVmMTdkYjNkMjE3ZDQ4OWUyMGY0ZjM1Ng==', 'base64').toString('utf-8');
+function getJwtSecret() {
+    if (!process.env.JWT_SECRET) {
+        throw new Error('JWT_SECRET environment variable is required.');
+    }
+    return process.env.JWT_SECRET;
+}
 
 const verifyToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
@@ -11,7 +16,14 @@ const verifyToken = (req, res, next) => {
     const tokenParts = authHeader.split(' ');
     const bearerToken = tokenParts.length === 2 ? tokenParts[1] : tokenParts[0];
 
-    jwt.verify(bearerToken, JWT_SECRET, (err, decoded) => {
+    let jwtSecret;
+    try {
+        jwtSecret = getJwtSecret();
+    } catch (error) {
+        return res.status(500).json({ message: 'Server authentication configuration error' });
+    }
+
+    jwt.verify(bearerToken, jwtSecret, (err, decoded) => {
         if (err) {
             return res.status(401).json({ message: 'Unauthorized / Invalid Token' });
         }
