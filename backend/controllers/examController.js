@@ -30,7 +30,10 @@ exports.recordResults = async (req, res) => {
 
         for (const result of results_data) {
             await connection.query(
-                'INSERT INTO results (exam_id, student_id, marks_obtained) VALUES (?, ?, ?)',
+                `INSERT INTO results (exam_id, student_id, marks_obtained)
+                 VALUES (?, ?, ?)
+                 ON CONFLICT (exam_id, student_id) DO UPDATE SET
+                   marks_obtained = EXCLUDED.marks_obtained`,
                 [exam_id, result.student_id, result.marks_obtained]
             );
         }

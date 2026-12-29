@@ -14,7 +14,11 @@ exports.markAttendance = async (req, res) => {
 
         for (const record of attendance_data) {
             await connection.query(
-                'INSERT INTO attendance (student_id, class_id, date, status) VALUES (?, ?, ?, ?)',
+                `INSERT INTO attendance (student_id, class_id, date, status)
+                 VALUES (?, ?, ?, ?)
+                 ON CONFLICT (student_id, date) DO UPDATE SET
+                   class_id = EXCLUDED.class_id,
+                   status = EXCLUDED.status`,
                 [record.student_id, class_id, date, record.status]
             );
         }
